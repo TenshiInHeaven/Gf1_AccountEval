@@ -205,10 +205,9 @@ async function loadData() {
 
 function buildCodexIndexes() {
   for (const kind of ['doll', 'fairy', 'sangvis']) {
-    const items = DATA.codex[kind] || [];
-    state.codexByKind[kind] = items.map((row) => ({ ...row, kind }));
+    const items = (DATA.codex[kind] || []).map((row) => ({ ...row, kind }));
     const byCode = new Map();
-    for (const item of state.codexByKind[kind]) {
+    for (const item of items) {
       byCode.set(item.code, item);
       const keys = new Set([item.code, item.name, item.en_name, ...(item.aliases || [])].filter(Boolean));
       for (const key of keys) {
@@ -220,6 +219,16 @@ function buildCodexIndexes() {
       }
     }
     state.codexByCode[kind] = byCode;
+    if (kind === 'doll') {
+      const baseByNorm = new Map(items.map((item) => [normalize(item.code), item]));
+      state.codexByKind[kind] = items.filter((item) => {
+        const norm = normalize(item.code);
+        if (!norm.endsWith('mod')) return true;
+        return !baseByNorm.has(norm.slice(0, -3));
+      });
+    } else {
+      state.codexByKind[kind] = items;
+    }
   }
 }
 
@@ -437,8 +446,19 @@ function makeUnit(kind, code, name = '') {
   };
 }
 
+function baseDollCode(code) {
+  const raw = String(code || '');
+  const item = findCodex('doll', raw);
+  const canonical = item ? item.code : raw;
+  if (canonical.toLowerCase().endsWith('mod')) {
+    const base = findCodex('doll', canonical.slice(0, -3));
+    if (base) return base.code;
+  }
+  return canonical;
+}
+
 function aggregateDolls(rows) {
-  const grouped = groupBy(rows.filter((row) => row && row.code), (row) => String(row.code));
+  const grouped = groupBy(rows.filter((row) => row && row.code), (row) => baseDollCode(row.code));
   const units = [];
   for (const [code, items] of grouped) {
     const ordered = [...items].sort((a, b) => num(b.level) - num(a.level) || num(b.mod) - num(a.mod));
@@ -883,7 +903,7 @@ function renderEquipmentPage() {
     }).join('');
     return `<section class="card equip-section"><h3>${esc(category.name)} · ${category.currentTotal}/${category.targetTotal}</h3>${rows}</section>`;
   }).join('');
-  return `${pageHead('装备', '目标个数 vs 当前个数')}
+  return `${pageHead('装备', '目标个数 vs 当前个数 · 装备按五星校准测评')}
     <section class="card equip-hero"><div class="left"><div class="eyebrow">EQUIPMENT RESERVE</div><h1>装备储备</h1><div class="equip-activity"><label>评价范围</label><select class="type-select" data-action="eq-activity">${activityOptions}</select></div><div class="hero-meta">${esc(subtitle)}</div></div><div><div class="equip-score">${report.score.toFixed(0)}</div><div class="equip-grade">${tierBadge(grade)}</div></div></section>
     <section class="equip-cats">${categories}</section>${sections}`;
 }
@@ -996,6 +1016,8 @@ function unitCardHTML(kind, key, item, unit) {
     subtitle = `融合势力 · ${item.code}`;
     if (owned) footer = `Lv.${unit.level} · 解析 ${unit.resolution_level}`;
   }
+  const stars = '★'.repeat(Math.max(0, Math.min(5, Number(item.rank || 0))));
+  if (stars) subtitle += ` · ${stars}`;
   return `<article class="unit-card frame-${recommend} ${owned ? '' : 'unowned'}" data-action="unit" data-kind="${kind}" data-key="${key}" data-code="${esc(item.code)}" data-recommend="${recommend}" title="推荐：${{ gold: '金', green: '绿', blue: '蓝', white: '白', gray: '灰' }[recommend]}">
     <button class="fav-btn ${favorite ? 'active' : ''}" type="button" data-action="favorite" data-kind="${kind}" data-key="${esc(key)}" data-code="${esc(item.code)}" aria-label="收藏" title="收藏">★</button>
     ${avatarMarkup(item, item.name)}
@@ -1050,9 +1072,10 @@ function openDetail(kind, code) {
     body = '<div class="detail-note">导入包含该单位的快照后，可查看逐条复制记录。</div>';
   }
   const modalBody = $('#modalBody');
+  const stars = '★'.repeat(Math.max(0, Math.min(5, Number(item.rank || 0))));
   modalBody.innerHTML = `<div class="detail-head">
     ${avatarMarkup(item, item.name, 'detail-avatar')}
-    <div><h2 class="detail-name" id="modalTitle">${esc(item.name)}</h2><div class="detail-code">${esc(item.code)}</div><div class="detail-tier-line">${tierBadge(tier.id)}<span>${esc(state.tierLookup[kind].list.title || '强度榜')} · ${esc(tier.name || '')}</span></div></div>
+    <div><h2 class="detail-name" id="modalTitle">${esc(item.name)}</h2><div class="detail-code">${esc(item.code)}${stars ? ` · 基础 ${stars}` : ''}</div><div class="detail-tier-line">${tierBadge(tier.id)}<span>${esc(state.tierLookup[kind].list.title || '强度榜')} · ${esc(tier.name || '')}</span></div></div>
   </div>${summary}${body}<div class="detail-note">数据来源：当前载入的账号快照；逐条记录保留等级 / 品质 / 技能 / 编队等原始字段。</div>`;
   $('#modal').hidden = false;
   document.body.classList.add('modal-open');

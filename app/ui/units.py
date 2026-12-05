@@ -484,8 +484,9 @@ class UnitPage(QWidget):
         self.count_label.setText(f"{total} 条 · {tier_text} · 显示 {len(shown)}")
         for item, owned in shown:
             tier = self.tiers.tier_for(code=item.code, name=item.name)
+            stars = "★" * max(0, min(5, self.codex.base_rank(self.kind, item.code)))
             if self.kind == "doll":
-                subtitle = f"{type_label(item.type)} · {item.code}"
+                subtitle = f"{type_label(item.type)} · {item.code}" + (f" · {stars}" if stars else "")
                 footer = f"Lv.{owned.level} · 复制 {owned.count}" if owned else "未拥有 · 图鉴"
             elif self.kind == "fairy":
                 subtitle = f"妖精 · {item.code}"
@@ -498,7 +499,7 @@ class UnitPage(QWidget):
                 else:
                     footer = "未拥有 · 图鉴"
             else:
-                subtitle = f"融合势力 · {item.code}"
+                subtitle = f"融合势力 · {item.code}" + (f" · {stars}" if stars else "")
                 footer = f"Lv.{owned.level} · 解析 {owned.resolution_level}" if owned else "未拥有 · 图鉴"
             card = UnitCard(
                 name=item.name,
@@ -541,6 +542,8 @@ class UnitPage(QWidget):
             return
         item, owned = payload
         tier = self.tiers.tier_for(code=item.code, name=item.name)
+        stars = "★" * max(0, min(5, self.codex.base_rank(self.kind, item.code)))
+        hint = f"{self.tiers.title} · {tier.name}" + (f" · 基础 {stars}" if stars else "")
         if owned:
             detail = _copy_detail_html(owned, self.kind, "账号快照逐条记录")
         else:
@@ -550,7 +553,7 @@ class UnitPage(QWidget):
                 f"<br><br>{html.escape(self.tiers.note)}</div>"
             )
         dialog = UnitDetailDialog(self)
-        dialog.show_unit(item.name, item.code, tier.label, f"{self.tiers.title} · {tier.name}", item.avatar_path, detail)
+        dialog.show_unit(item.name, item.code, tier.label, hint, item.avatar_path, detail)
         dialog.exec()
 
 

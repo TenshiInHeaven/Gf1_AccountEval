@@ -58,6 +58,32 @@ class CodexAndTierTests(unittest.TestCase):
         self.assertGreaterEqual(len(self.codex.sangvis), 50)
         self.assertFalse(any(item.code == "ISC" for item in self.codex.sangvis))
 
+    def test_xm3_mod_uses_base_card_and_stars(self):
+        self.assertEqual(self.codex.base_code("doll", "XM3Mod"), "xm3")
+        self.assertEqual(self.codex.base_rank("doll", "XM3Mod"), 4)
+        self.assertTrue(self.codex.is_mod_variant("doll", "XM3Mod"))
+        self.assertFalse(self.codex.is_mod_variant("doll", "xm3"))
+
+    def test_newbie_recommendations_are_blue(self):
+        dolls = self.tiers["doll"]
+        for name in ("维尔德MkⅡ", "XM3", "OBR", "P290"):
+            self.assertEqual(dolls.recommend_level(name=name), "blue", name)
+
+    def test_xm3_and_mod_merge_in_account(self):
+        payload = {
+            "meta": {"uid": "1", "nickname": "t"},
+            "dolls": [
+                {"code": "XM3", "level": 100},
+                {"code": "XM3Mod", "level": 110, "mod": 3},
+            ],
+        }
+        account = AccountLoader().from_payload(payload)
+        units = [unit for unit in account.dolls if unit.code.lower() == "xm3"]
+        self.assertEqual(len(units), 1)
+        self.assertEqual(units[0].count, 2)
+        self.assertEqual(units[0].mod, 3)
+        self.assertEqual(units[0].rank, 4)
+
     def test_tier_resolution(self):
         self.assertEqual(self.tiers["doll"].tier_for(code="KP31", name="索米").id, "SS")
         self.assertEqual(self.tiers["fairy"].tier_for(code="airborne", name="空降妖精").id, "SS")

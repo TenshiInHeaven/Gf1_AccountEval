@@ -58,7 +58,7 @@ class EquipmentPage(QWidget):
         self.title = QLabel("装备储备")
         self.title.setStyleSheet(f"color: {TEXT}; font-size: 24px; font-weight: 700;")
         left.addWidget(self.title)
-        self.subtitle = QLabel("按「装备需求一图流」比较目标个数与当前个数")
+        self.subtitle = QLabel("按「装备需求一图流」比较目标个数与当前个数 · 装备按五星校准测评")
         self.subtitle.setStyleSheet(f"color: {MUTED}; font-size: 12px;")
         left.addWidget(self.subtitle)
         activity_row = QHBoxLayout()

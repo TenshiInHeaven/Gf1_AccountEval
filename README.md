@@ -50,6 +50,7 @@ GitHub: https://github.com/TenshiInHeaven/Gf1_AccountEval
 - **四维评分**：人形 40% + 妖精 20% + 融合势力 20% + 装备 20%，带雷达图、等级分布、短板建议。
 - **多强度条件同时筛选**：人形 / 妖精 / 融合势力 / 图鉴页的强度 chip 支持多选，例如同时看 `SS + S`，再叠加类型、搜索、只看已拥有 / 只看未拥有。
 - **排序**：支持综合推荐度（强度优先，推荐次之）、萌新推荐度（推荐卡面优先，同推荐按强度）、游戏编号、星级。
+- **基础星级**：卡片显示原型基础星级；三改沿用原型星级，不把改造的 6★ 当成基础星级。装备目标默认按 **五星校准** 测评。
 - **星标收藏**：所有单位卡片右上角可点星收藏；支持「只看收藏」筛选，设置页可导出收藏 JSON，方便截图分享。
 - **逐条复制详情**：点击任意单位卡片可查看每一条复制记录（妖精按 5★/4★/3★/2★/1★ 分组，显示等级、技能、装备、编队；人形显示等级、改造、好感、编队；融合势力显示扩编、解析）。好感按 **0–200** 显示，不再显示六位原始值。
 - **平滑过渡**：Qt `QPropertyAnimation` + `QGraphicsOpacityEffect` 做页面淡入和筛选结果淡入，不依赖第三方动画库。
@@ -330,7 +331,7 @@ python tools\android_proxy_capture.py --from-index snapshots\index_xxx.json
 - `web/serve.py` 提供 `/api/latest`：自动读取 `snapshots/account_*.json`，并合并同 UID 的 `index_*.json` 组件数据；PWA 在 PC 同源环境会自动尝试。
 - 手机/电脑配合：电脑（模拟器 / root 设备）负责抓取并导出 JSON，手机只读导入；手机端不抓包、不代理、不需要扫码或局域网配对。
 - PWA 支持文件导入、URL 连接（`?snapshot=`）、离线缓存；`data/core.json` 是 Service Worker 预缓存清单。
-- 单位页支持排序（综合 / 萌新 / 编号 / 星级）、收藏 + 只看收藏；装备页支持按活动切换；设置页支持评分 / 收藏 / 快照导入导出。
+- 单位页支持排序（综合 / 萌新 / 编号 / 星级）、收藏 + 只看收藏；卡片显示基础星级（三改沿用原型星级），装备页默认按五星校准；设置页支持评分 / 收藏 / 快照导入导出。
 - `tools/build_web.py` 生成 `web/data` 与头像副本；`tools/export_web_snapshot.py` 导出合并快照；`tools/build_android_assets.py` 生成 APK 资源。
 - 与 Qt 端的功能对照见 [`docs/webui_parity.md`](docs/webui_parity.md)；详细说明见 [`web/README.md`](web/README.md) 与 [`android/README.md`](android/README.md)。
 
@@ -349,6 +350,10 @@ python tools\android_proxy_capture.py --from-index snapshots\index_xxx.json
 | Qt 组件图鉴 |
 |---|
 | ![Qt 组件图鉴](docs/screenshots/qt_component_codex.png) |
+
+| Qt XM3（单卡 + 基础 ★★★★） |
+|---|
+| ![Qt XM3](docs/screenshots/qt_xm3.png) |
 
 | PWA 方案（秋水各关卡） |
 |---|

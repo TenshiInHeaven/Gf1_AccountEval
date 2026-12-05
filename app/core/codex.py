@@ -105,9 +105,16 @@ class Codex:
     def base_code(self, kind: str, code: str) -> str:
         """Map a doll's Mod3 code back to its prototype card."""
         value = self.canonical_code(kind, code)
-        if kind == "doll" and value.endswith("Mod") and (kind, value[:-3]) in self.by_code:
-            return value[:-3]
+        if kind == "doll" and value.endswith("Mod"):
+            base = self.get(kind, code=value[:-3])
+            if base is not None and base.code != value:
+                return base.code
         return value
+
+    def base_rank(self, kind: str, code: str) -> int:
+        """Base rarity; a Mod3 card keeps its prototype's star count."""
+        base = self.get(kind, code=self.base_code(kind, code))
+        return int(base.rank) if base is not None else 0
 
     def canonical_code(self, kind: str, code: str) -> str:
         """Resolve formatting variants such as ``AK-15_Mod`` / numeric ids."""
@@ -133,7 +140,14 @@ class Codex:
                     None,
                 )
                 if base is not None:
-                    mod = self.by_code.get((kind, f"{base.code}Mod"))
+                    mod = next(
+                        (
+                            candidate
+                            for candidate in self.by_kind[kind]
+                            if normalize_name(candidate.code) == normalize_name(f"{base.code}Mod")
+                        ),
+                        None,
+                    )
                     return mod.code if mod is not None else base.code
         return raw
 
