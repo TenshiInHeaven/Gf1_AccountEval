@@ -1017,7 +1017,10 @@ function unitCardHTML(kind, key, item, unit) {
     if (owned) footer = `Lv.${unit.level} · 解析 ${unit.resolution_level}`;
   }
   const stars = '★'.repeat(Math.max(0, Math.min(5, Number(item.rank || 0))));
-  if (stars) subtitle += ` · ${stars}`;
+  if (stars) {
+    if (kind === 'doll') subtitle = `${typeLabel(item.type)} · ${stars} · ${item.code}`;
+    else if (kind === 'sangvis') subtitle = `融合势力 · ${stars} · ${item.code}`;
+  }
   return `<article class="unit-card frame-${recommend} ${owned ? '' : 'unowned'}" data-action="unit" data-kind="${kind}" data-key="${key}" data-code="${esc(item.code)}" data-recommend="${recommend}" title="推荐：${{ gold: '金', green: '绿', blue: '蓝', white: '白', gray: '灰' }[recommend]}">
     <button class="fav-btn ${favorite ? 'active' : ''}" type="button" data-action="favorite" data-kind="${kind}" data-key="${esc(key)}" data-code="${esc(item.code)}" aria-label="收藏" title="收藏">★</button>
     ${avatarMarkup(item, item.name)}

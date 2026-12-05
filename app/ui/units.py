@@ -486,7 +486,7 @@ class UnitPage(QWidget):
             tier = self.tiers.tier_for(code=item.code, name=item.name)
             stars = "★" * max(0, min(5, self.codex.base_rank(self.kind, item.code)))
             if self.kind == "doll":
-                subtitle = f"{type_label(item.type)} · {item.code}" + (f" · {stars}" if stars else "")
+                subtitle = f"{type_label(item.type)} · {stars} · {item.code}" if stars else f"{type_label(item.type)} · {item.code}"
                 footer = f"Lv.{owned.level} · 复制 {owned.count}" if owned else "未拥有 · 图鉴"
             elif self.kind == "fairy":
                 subtitle = f"妖精 · {item.code}"
@@ -499,7 +499,7 @@ class UnitPage(QWidget):
                 else:
                     footer = "未拥有 · 图鉴"
             else:
-                subtitle = f"融合势力 · {item.code}" + (f" · {stars}" if stars else "")
+                subtitle = f"融合势力 · {stars} · {item.code}" if stars else f"融合势力 · {item.code}"
                 footer = f"Lv.{owned.level} · 解析 {owned.resolution_level}" if owned else "未拥有 · 图鉴"
             card = UnitCard(
                 name=item.name,
