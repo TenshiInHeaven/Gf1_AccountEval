@@ -4,13 +4,15 @@ $ErrorActionPreference = "Stop"
 Set-Location -LiteralPath $PSScriptRoot
 $env:PYTHONUTF8 = "1"
 
+$runtime = Join-Path $PSScriptRoot "runtime\python\python.exe"
 $venv = Join-Path $PSScriptRoot ".venv"
-$python = Join-Path $venv "Scripts\python.exe"
+$python = if (Test-Path -LiteralPath $runtime) { $runtime } else { Join-Path $venv "Scripts\python.exe" }
 if (-not (Test-Path -LiteralPath $python)) {
     $base = (Get-Command python -ErrorAction Stop).Source
     Write-Host "Creating .venv ..." -ForegroundColor Cyan
     & $base -m venv $venv
     if ($LASTEXITCODE -ne 0) { throw "venv creation failed" }
+    $python = Join-Path $venv "Scripts\python.exe"
 }
 
 $check = & $python -c "import PIL; print('ok')" 2>$null

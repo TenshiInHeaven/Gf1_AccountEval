@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.32 — 2026-12-06
+
+### 自包含运行
+- `构建（首次运行必须）.bat` 自动下载 Python 3.12 embeddable 到 `runtime\python`，不再依赖系统 Python 或 `.venv`。
+- 只安装最小运行依赖：PySide6-Essentials、Pillow、Frida；Android / UnityPy 通过可选参数安装。
+- `运行.bat` 直接用 `runtime\python` 启动，首次运行前必须先构建。
+- 旧 `build.bat` / `run.bat` / `run.ps1` 已改名为中文入口并移除。
+
 ## v0.2.31 — 2026-12-05
 
 ### 修复

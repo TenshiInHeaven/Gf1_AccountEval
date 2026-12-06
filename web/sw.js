@@ -1,5 +1,5 @@
 /* GF Account Forge PWA service worker */
-const CACHE = 'gf-account-forge-v13-20261205';
+const CACHE = 'gf-account-forge-v14-20261206';
 const SHELL = [
   './',
   './index.html',

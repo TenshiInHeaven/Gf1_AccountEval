@@ -22,8 +22,8 @@ GitHub: https://github.com/TenshiInHeaven/Gf1_AccountEval
 
 ## 第一次使用（3 步）
 
-1. 下载仓库 ZIP，解压后双击 **`build.bat`**，等待依赖安装完成
-2. 双击 **`run.bat`** 打开桌面版
+1. 下载仓库 ZIP，解压后双击 **`构建（首次运行必须）.bat`**，等待依赖安装完成
+2. 双击 **`运行.bat`** 打开桌面版
 3. 点右上角 **「提取账号」**：游戏已登录就选实时提取，否则导入 `account_snapshot.json`
 
 完整图文步骤（实时提取、快照导入、Android 抓包、常见问题）见 **[docs/USAGE.md](docs/USAGE.md)**。  
@@ -84,22 +84,21 @@ GitHub: https://github.com/TenshiInHeaven/Gf1_AccountEval
 从仓库根目录双击或运行：
 
 ```bat
-build.bat
+构建（首次运行必须）.bat
 ```
 
 它会：
 
-1. 查找 Python 3.10+（优先 3.12；没有时会询问是否用 winget 自动安装）
-2. 创建或复用 `.venv`
-3. 安装 `requirements/base.txt` 和默认的 Android 抓包依赖
-4. 运行 31 个单元测试
+1. 下载 Python 3.12 **embeddable** 运行时到 `runtime\python`（不需要系统 Python）
+2. 配置 pip，安装最小运行依赖 `requirements/runtime.txt`（PySide6-Essentials + Pillow + Frida）
+3. 运行 47 个单元测试
 
-> Android 抓包依赖默认安装。如果完全不需要 Android，可用 `build.bat --without-android` 跳过，启动会更快。
+> 默认是最小运行：只装桌面端运行所需依赖（含 Frida 账号提取），不含 Android / UnityPy。需要 Android 抓包加 `--with-android`；素材提取加 `--with-extract`。
 
 需要运行头像/素材提取脚本时，先安装可选依赖（这一步**不会自动重提取**）：
 
 ```bat
-build.bat --with-extract
+构建（首次运行必须）.bat --with-extract
 ```
 
 然后按 `## 重建数据 / 头像` 里的命令显式运行 `tools/extract_avatars.py` / `tools/extract_sf_spine.py` / `tools/extract_sf_static_avatars.py`，并传入 `--game-root`。
@@ -115,12 +114,12 @@ build.bat --with-extract
 
 ```powershell
 cd E:\python\gf_forge\account_evaluate
-.\run.ps1
+.\运行.bat
 ```
 
-`run.ps1` 会优先使用项目内 `.venv`；如果不存在则创建并安装依赖。
+`运行.bat` 使用项目内自包含的 `runtime\python`，不再依赖系统 Python 或 `.venv`。
 
-也可以手动：
+开发/调试时也可以手动使用 `.venv`：
 
 ```powershell
 python -m venv .venv
@@ -189,7 +188,7 @@ Android 端只需要把快照 JSON 放到上述路径，桌面端即可导入并
 桌面端 **「提取账号」→「一键抓包」** 会自动检测 ADB / 模拟器、选择区服、配置端口和代理。也可以手动运行：
 
 ```powershell
-build.bat
+构建（首次运行必须）.bat
 python tools\android_proxy_capture.py --port 18080 --push-ca
 ```
 
@@ -406,10 +405,11 @@ account_evaluate/
 ├─ android/                   # Android WebView 只读套壳工程
 ├─ exports/                   # 导出的快照 / 评分 / 收藏（gitignore，仅留 .gitkeep）
 ├─ snapshots/                 # 本地账号 / 索引快照（gitignore）
-├─ run.ps1 / run.bat          # Qt 桌面端
+├─ 运行.bat                    # Qt 桌面端（自包含 runtime）
 ├─ run_web.ps1 / run_web.bat  # WebUI / PWA
-├─ requirements/              # base / android / extract / web
-├─ build.bat                  # 打包 / 安装依赖
+├─ requirements/              # runtime / base / android / extract / web
+├─ 构建（首次运行必须）.bat      # 下载 embeddable Python + 安装最小依赖
+├─ runtime/                   # 构建生成的自包含 Python（gitignore）
 └─ pyproject.toml
 ```
 

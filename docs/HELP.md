@@ -16,11 +16,11 @@
 ### 1. 安装
 
 1. 下载仓库 ZIP 并解压
-2. 双击 `build.bat`
+2. 双击 `构建（首次运行必须）.bat`
 3. 等待 Python 环境、依赖、测试准备完成
-4. 双击 `run.bat` 启动桌面版
+4. 双击 `运行.bat` 启动桌面版
 
-如果已经装好，以后只需要 `run.bat`。
+如果已经装好，以后只需要 `运行.bat`。
 
 ### 2. 提取账号
 
@@ -167,10 +167,10 @@ tools/android_proxy_capture.py
 在项目根目录执行：
 
 ```powershell
-build.bat
+构建（首次运行必须）.bat --with-android
 ```
 
-会安装：
+会安装到自包含 `runtime\python`：
 
 - `mitmproxy`
 - `cryptography`
@@ -195,7 +195,7 @@ build.bat
 在项目根目录打开 PowerShell：
 
 ```powershell
-.\.venv\Scripts\python.exe tools\android_proxy_capture.py --port 18080 --host 0.0.0.0 --push-ca
+.\runtime\python\python.exe tools\android_proxy_capture.py --port 18080 --host 0.0.0.0 --push-ca
 ```
 
 工具会打印：
@@ -340,7 +340,7 @@ snapshots/account_android_*.json
 1. PC 上启动抓包工具：
 
 ```powershell
-.\.venv\Scripts\python.exe tools\android_proxy_capture.py --port 18080 --host 0.0.0.0 --push-ca
+.\runtime\python\python.exe tools\android_proxy_capture.py --port 18080 --host 0.0.0.0 --push-ca
 ```
 
 2. 手机 Wi-Fi 代理指向：

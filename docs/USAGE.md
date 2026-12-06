@@ -26,35 +26,35 @@
 1. 打开 https://github.com/TenshiInHeaven/Gf1_AccountEval
 2. 点 **Code → Download ZIP**
 3. 解压到任意目录，例如 `D:\Gf1_AccountEval`
-4. 双击 `build.bat`
+4. 双击 `构建（首次运行必须）.bat`
 
-第一次会自动创建 `.venv` 并安装依赖，需要几分钟。  
-如果没有检测到 Python 3.10+，`build.bat` 会询问是否通过 winget 自动安装 Python 3.12；没有 winget 时会打开 Python 下载页。
+第一次会自动下载自包含的 Python 运行时到 `runtime\python`，并安装最小桌面依赖，需要几分钟。  
+不依赖系统 Python，也不需要预装 Python 3.10+。
 
 ### 方式 B：git clone
 
 ```powershell
 git clone https://github.com/TenshiInHeaven/Gf1_AccountEval.git
 cd Gf1_AccountEval
-build.bat
+构建（首次运行必须）.bat
 ```
 
-> `build.bat` 会安装运行依赖、默认安装 Android 抓包依赖，并跑测试。  
-> 如果完全不需要 Android，可用 `build.bat --without-android` 跳过。
-> 只有你要运行头像/Spine 提取脚本时，才需要用 `build.bat --with-extract` 安装 UnityPy；它**不会自动重新提取素材**，提取命令仍需按 README 的「重建数据 / 头像」手动执行。
+> `构建（首次运行必须）.bat` 下载 embeddable Python、安装最小运行依赖（含 Frida）并跑测试。  
+> 需要 Android 抓包时用 `构建（首次运行必须）.bat --with-android`；素材提取用 `--with-extract`。
+> 只有你要运行头像/Spine 提取脚本时，才需要用 `构建（首次运行必须）.bat --with-extract` 安装 UnityPy；它**不会自动重新提取素材**，提取命令仍需按 README 的「重建数据 / 头像」手动执行。
 
 ## 2. 打开桌面版
 
 双击：
 
 ```text
-run.bat
+运行.bat
 ```
 
 或者：
 
 ```powershell
-.\run.ps1
+.\运行.bat
 ```
 
 第一次启动会载入**示例账号**。  
@@ -103,7 +103,7 @@ run.bat
 如果按钮不可用，可以用命令行备用：
 
 ```powershell
-build.bat
+构建（首次运行必须）.bat
 python tools\android_proxy_capture.py --port 18080 --push-ca
 ```
 
@@ -144,11 +144,12 @@ python tools\android_proxy_capture.py --from-index snapshots\index_xxx.json
 
 ### 提示找不到 Python
 
-安装 Python 3.12 x64，并勾选 **Add Python to PATH**，然后重新运行 `build.bat`。
+构建脚本会自行下载 Python embeddable，**不需要系统安装 Python**。  
+如果下载失败，检查网络 / 代理后重新运行 `构建（首次运行必须）.bat`。
 
 ### PowerShell 不允许运行脚本
 
-直接双击 `run.bat` 即可，它会绕过执行策略调用 `.ps1`。
+直接双击 `运行.bat` 即可，它只调用 `runtime\python`，不依赖 PowerShell 执行策略。
 
 ### 实时提取没有响应
 

@@ -15,7 +15,7 @@ need the normal client restart, matching the PC flow.
 
 Dependencies are installed by default:
 
-    build.bat
+    构建（首次运行必须）.bat
 
 Run:
 
@@ -134,7 +134,7 @@ def decode_any(text: str, sign: str | None, static_key: str = STATIC_KEY) -> str
         from gflzirc import gf_authcode
     except ImportError as exc:
         raise RuntimeError(
-            "需要 gflzirc 才能解密 Index/index；请运行 build.bat --with-android"
+            "需要 gflzirc 才能解密 Index/index；请运行 构建（首次运行必须）.bat --with-android"
         ) from exc
     for key in (static_key, sign):
         if not key:
@@ -347,7 +347,7 @@ async def run_proxy(args) -> int:
         from mitmproxy.tools.dump import DumpMaster
     except ImportError as exc:
         raise SystemExit(
-            "缺少 mitmproxy；请运行 build.bat --with-android "
+            "缺少 mitmproxy；请运行 构建（首次运行必须）.bat --with-android "
             "或 pip install -r requirements/android.txt"
         ) from exc
 
